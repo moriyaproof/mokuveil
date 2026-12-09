@@ -6,6 +6,7 @@ import { stripe } from "@/lib/stripe";
 import { env } from "@/lib/env";
 import { IntakeError, parseIntake } from "@/lib/intake";
 import { OPERATOR_FIX_BASE_JPY } from "@/lib/design";
+import { OutOfStock, releaseOrder, reserveOrder } from "@/lib/stock";
 
 export const runtime = "nodejs";
 
@@ -24,6 +25,7 @@ export async function POST(req: NextRequest) {
   const productId = String(form.get("product_id") ?? "");
   const product = (await listProducts()).find((p) => p.id === productId);
   if (!product) return bad("商品が見つかりません");
+  if (product.available === 0) return bad("申し訳ありません。この商品はただいま在庫切れです", 409);
 
   let intake;
   try {
@@ -68,11 +70,23 @@ export async function POST(req: NextRequest) {
     .single();
   if (error || !order) return bad("注文の作成に失敗しました", 500);
 
+  // 決済画面に進む前に部材を確保する（決済中の売り切れを防ぐ）。払われなければ期限切れで戻す
+  try {
+    await reserveOrder(order.id);
+  } catch (e) {
+    await db().from("tag_orders").update({ status: "expired", admin_note: "在庫切れで受付できず" }).eq("id", order.id);
+    if (e instanceof OutOfStock) return bad("申し訳ありません。ちょうど在庫がなくなりました", 409);
+    console.error("reserve failed", e);
+    return bad("注文の作成に失敗しました", 500);
+  }
+
   const site = env.siteUrl(req.nextUrl.origin);
   try {
     const session = await stripe().checkout.sessions.create({
       mode: "payment",
       locale: "ja",
+      // 部材を確保している時間。Stripeの最短は30分
+      expires_at: Math.floor(Date.now() / 1000) + 31 * 60,
       // 支払い方法はダッシュボードの設定に従う。与信のみ（manual capture）に対応しない方法はStripe側で自動的に除外される
       client_reference_id: order.id,
       metadata: { order_id: order.id, order_no: order.order_no, operator_fix: operatorFix ? "1" : "0" },
@@ -137,6 +151,7 @@ export async function POST(req: NextRequest) {
   } catch (e) {
     console.error("stripe checkout error", e);
     await db().from("tag_orders").update({ status: "expired", admin_note: "決済画面の作成に失敗" }).eq("id", order.id);
+    await releaseOrder(order.id).catch((err) => console.error("release failed", err));
     return bad("決済画面の作成に失敗しました", 502);
   }
 }

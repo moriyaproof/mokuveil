@@ -21,7 +21,10 @@ export async function listProducts(): Promise<Product[]> {
     .eq("active", true)
     .order("sort");
   if (error) throw error;
-  return (data ?? []).map((p) => ({ ...p, width_mm: Number(p.width_mm), height_mm: Number(p.height_mm) }));
+  const { data: stock, error: e2 } = await db().from("tag_product_stock").select("product_id,available");
+  if (e2) throw e2;
+  const avail = new Map((stock ?? []).map((r) => [r.product_id as string, r.available as number | null]));
+  return (data ?? []).map((p) => ({ ...p, width_mm: Number(p.width_mm), height_mm: Number(p.height_mm), available: avail.get(p.id) ?? null }));
 }
 
 export type OrderStatus =
@@ -81,6 +84,8 @@ export type Order = {
   operator_request: string | null;
   operator_fee_jpy: number;
   proof_ok_at: string | null;
+  quantity: number;
+  stock_state: "none" | "reserved" | "consumed" | "released";
 };
 
 export type Fee = {

@@ -40,7 +40,7 @@ export default function Designer({
   submitLabel = "この内容でお支払いへ進む",
   mode = "order",
 }: DesignerProps) {
-  const [productId, setProductId] = useState(initial?.productId ?? products[0]?.id ?? "");
+  const [productId, setProductId] = useState(initial?.productId ?? (products.find((p) => p.available !== 0) ?? products[0])?.id ?? "");
   const product = products.find((p) => p.id === productId) ?? products[0];
   const [design, setDesign] = useState<Design>(() => normalize(initial?.design ?? defaultDesign));
   const [source, setSource] = useState<SourceState | null>(null);
@@ -199,6 +199,7 @@ export default function Designer({
   const ready =
     hasContent(design, !!source) &&
     agreed &&
+    !(mode === "order" && product.available === 0) &&
     (report?.level !== "ng" || useOperator) &&
     (!needsAck || ackWarn) &&
     (!useOperator || operatorText.trim().length > 0) &&
@@ -255,9 +256,14 @@ export default function Designer({
             {products
               .filter((p) => !lockProduct || p.id === product.id)
               .map((p) => (
-                <button key={p.id} type="button" className="choice" aria-pressed={p.id === product.id} onClick={() => setProductId(p.id)} disabled={lockProduct}>
+                <button key={p.id} type="button" className="choice" aria-pressed={p.id === product.id} onClick={() => setProductId(p.id)} disabled={lockProduct || (mode === "order" && p.available === 0)}>
                   {p.name}
-                  {mode === "order" && <small>{yen(p.price_jpy)}</small>}
+                  {mode === "order" && (
+                    <small>
+                      {yen(p.price_jpy)}
+                      {p.available === 0 ? "・在庫切れ" : p.available != null && p.available <= 5 ? `・残り${p.available}個` : ""}
+                    </small>
+                  )}
                 </button>
               ))}
           </div>

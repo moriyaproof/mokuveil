@@ -4,6 +4,7 @@ import type Stripe from "stripe";
 import { stripe } from "@/lib/stripe";
 import { db, Order } from "@/lib/supabase";
 import { env } from "@/lib/env";
+import { OutOfStock, releaseOrder, reserveOrder } from "@/lib/stock";
 
 export const runtime = "nodejs";
 
@@ -36,7 +37,8 @@ export async function POST(req: NextRequest) {
         if (s.metadata?.fee_id) {
           await db().from("tag_fees").update({ status: "canceled" }).eq("id", s.metadata.fee_id).eq("status", "pending");
         } else {
-          await setStatusFrom(s.metadata?.order_id, ["awaiting_payment"], { status: "expired" });
+          // 支払われなかった：確保していた部材を戻す
+          if (await setStatusFrom(s.metadata?.order_id, ["awaiting_payment"], { status: "expired" })) await releaseOrder(s.metadata!.order_id!);
         }
         break;
       }
@@ -44,12 +46,13 @@ export async function POST(req: NextRequest) {
         const pi = event.data.object;
         if (pi.metadata?.fee_id) break; // 別払いの料金は即時決済なので通常ここには来ない
         // 与信の有効期限切れ（約7日）や管理画面以外からの取消
-        await setStatusFrom(pi.metadata?.order_id, OPEN_STATUSES, {
+        const moved = await setStatusFrom(pi.metadata?.order_id, OPEN_STATUSES, {
           status: "canceled",
           canceled_at: new Date().toISOString(),
           fix_token: null,
           admin_note: `与信が取り消されました（${pi.cancellation_reason ?? "理由不明"}）`,
         });
+        if (moved) await releaseOrder(pi.metadata!.order_id!);
         break;
       }
     }
@@ -88,6 +91,15 @@ async function onOrderAuthorized(session: Stripe.Checkout.Session) {
     phone: session.customer_details?.phone ?? null,
     shipping_address: ship?.address ?? session.customer_details?.address ?? null,
   });
+
+  // 通常は注文時に確保済み（何もしない）。期限切れ後に支払いが完了した場合は確保し直す
+  try {
+    await reserveOrder(orderId);
+  } catch (e) {
+    if (!(e instanceof OutOfStock)) throw e;
+    const { data: o } = await db().from("tag_orders").select("*").eq("id", orderId).single<Order>();
+    if (o) await appendNote(o, `【要確認】支払いは完了しましたが、部材（${e.materialId}）の在庫が足りません。入荷を待つか、与信を取り消してください。`);
+  }
 }
 
 async function onFeePaid(session: Stripe.Checkout.Session) {
@@ -135,8 +147,10 @@ async function appendNote(o: Order, line: string) {
   if (error) throw error;
 }
 
+/** 指定の状態のときだけ更新する。更新できたら true */
 async function setStatusFrom(orderId: string | undefined, from: string[], patch: Record<string, unknown>) {
-  if (!orderId) return;
-  const { error } = await db().from("tag_orders").update(patch).eq("id", orderId).in("status", from);
+  if (!orderId) return false;
+  const { data, error } = await db().from("tag_orders").update(patch).eq("id", orderId).in("status", from).select("id");
   if (error) throw error;
+  return (data?.length ?? 0) > 0;
 }

@@ -13,6 +13,7 @@ import { redirect } from "next/navigation";
 import { clearSession, requireAdmin } from "@/lib/admin-auth";
 import { db, Order } from "@/lib/supabase";
 import { stripe } from "@/lib/stripe";
+import { consumeOrder, releaseOrder } from "@/lib/stock";
 
 async function load(id: string) {
   const { data, error } = await db().from("tag_orders").select("*").eq("id", id).single<Order>();
@@ -80,6 +81,7 @@ export async function rejectOrder(formData: FormData) {
     .from("tag_orders")
     .update({ status: "canceled", canceled_at: new Date().toISOString(), fix_token: null, admin_note: reason || "入稿データ確認により却下" })
     .eq("id", id);
+  await releaseOrder(id);
   done(id, "与信を取り消しました。お客様へ理由を連絡してください");
 }
 
@@ -177,6 +179,7 @@ export async function startProduction(formData: FormData) {
   const id = String(formData.get("id"));
   const now = new Date().toISOString();
   await db().from("tag_orders").update({ status: "in_production" }).eq("id", id).eq("status", "approved");
+  await consumeOrder(id); // 棚から出したので実在庫から引く
   await db().from("tag_jobs").update({ status: "running", started_at: now }).eq("order_id", id).eq("status", "queued");
   done(id);
 }
@@ -186,6 +189,7 @@ export async function markShipped(formData: FormData) {
   const id = String(formData.get("id"));
   const now = new Date().toISOString();
   await db().from("tag_orders").update({ status: "shipped", shipped_at: now }).eq("id", id).in("status", ["approved", "in_production"]);
+  await consumeOrder(id); // 製作開始を押さずに発送した場合も在庫から引く（二重には引かない）
   await db().from("tag_jobs").update({ status: "done", finished_at: now }).eq("order_id", id).in("status", ["queued", "running"]);
   done(id, "発送済みにしました");
 }

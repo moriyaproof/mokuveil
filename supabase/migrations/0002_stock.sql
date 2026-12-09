@@ -1,5 +1,5 @@
 -- 資材在庫と注文の連動（完成品在庫は持たない。商品＝名入れ前の品＋付属資材の組み合わせ）
--- 未適用（下書き）
+-- 適用済み（migration: tag_stock）
 
 -- 資材：名入れ前の本体（ペン・タグ）、箱・袋などの付属資材、消耗品
 create table public.tag_materials (
@@ -144,3 +144,6 @@ end $$;
 -- サーバー（secret key）からのみ呼べるようにする
 revoke all on function public.tag_reserve_order(uuid), public.tag_release_order(uuid), public.tag_consume_order(uuid),
   public.tag_stock_move(text, text, integer, uuid, text) from public, anon, authenticated;
+grant execute on function public.tag_reserve_order(uuid), public.tag_release_order(uuid), public.tag_consume_order(uuid),
+  public.tag_stock_move(text, text, integer, uuid, text) to service_role;
+revoke all on public.tag_product_stock from anon, authenticated;

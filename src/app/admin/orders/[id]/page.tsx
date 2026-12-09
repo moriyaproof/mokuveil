@@ -121,6 +121,11 @@ export default async function OrderDetail({
             <dd>{fmt(o.shipped_at)}</dd>
             <dt>Stripe</dt>
             <dd style={{ wordBreak: "break-all" }}>{o.stripe_payment_intent_id ?? "—"}</dd>
+            <dt>在庫</dt>
+            <dd>
+              {{ none: "引き当てなし（在庫管理外）", reserved: "部材を引き当て済み", consumed: "製作で使用済み", released: "引き当てを戻しました" }[o.stock_state]}
+              {o.quantity > 1 && `（${o.quantity}個）`}
+            </dd>
           </dl>
 
           {(o.operator_fix || o.operator_request) && (

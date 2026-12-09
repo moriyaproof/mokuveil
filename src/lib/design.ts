@@ -13,6 +13,8 @@ export type Product = {
   width_mm: number;
   height_mm: number;
   price_jpy: number;
+  /** 今売れる数。null＝在庫管理なし（部材構成が未登録） */
+  available?: number | null;
 };
 
 export const FONTS = {

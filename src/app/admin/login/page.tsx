@@ -4,7 +4,10 @@ import { checkPassword, issueSession } from "@/lib/admin-auth";
 async function login(formData: FormData) {
   "use server";
   const pw = String(formData.get("password") ?? "");
-  if (!checkPassword(pw)) redirect("/admin/login?e=1");
+  if (!checkPassword(pw)) {
+    await new Promise((r) => setTimeout(r, 1500)); // 総当たり対策（遅延）
+    redirect("/admin/login?e=1");
+  }
   await issueSession();
   redirect("/admin");
 }

@@ -45,7 +45,14 @@ export async function approveOrder(formData: FormData) {
   }
   if (piStatus !== "succeeded") done(id, `決済を確定できません（Stripe側の状態: ${piStatus}）`);
 
-  await db().from("tag_orders").update({ status: "approved", approved_at: new Date().toISOString() }).eq("id", id).eq("status", "authorized");
+  const { data: moved } = await db()
+    .from("tag_orders")
+    .update({ status: "approved", approved_at: new Date().toISOString() })
+    .eq("id", id)
+    .eq("status", "authorized")
+    .select("id")
+    .maybeSingle();
+  if (!moved) done(id, "すでに処理されています"); // 二重押し
   await db().from("tag_jobs").insert({ order_id: id, laser: "fiber", machine_id: env.machineId(), params: { source: "admin_approve" } });
   done(id, "決済を確定し、製作キューに追加しました");
 }
@@ -68,7 +75,7 @@ export async function rejectOrder(formData: FormData) {
   } catch (e) {
     done(id, `Stripeでエラーが発生しました：${e instanceof Error ? e.message : "不明"}`);
   }
-  if (piStatus === "succeeded") done(id, "すでに決済が確定しています。返金はStripeダッシュボードから行ってください");
+  if (piStatus === "succeeded") done(id, "すでに決済が確定しています（オペレーター修正付きの注文など）。返金はStripeダッシュボードから行ってください");
   await db()
     .from("tag_orders")
     .update({ status: "canceled", canceled_at: new Date().toISOString(), fix_token: null, admin_note: reason || "入稿データ確認により却下" })

@@ -18,6 +18,20 @@ export async function POST(req: NextRequest, { params }: { params: Promise<{ tok
   if (!o || o.status !== "awaiting_customer_fix") return NextResponse.json({ error: "このリンクは使用済みか、期限が切れています" }, { status: 404 });
 
   await db().from("tag_orders").update({ operator_request: request }).eq("id", o.id);
+
+  // 二重に押された・戻って押し直した場合は、まだ有効な支払い画面を使い回す（二重請求を防ぐ）
+  const { data: open } = await db()
+    .from("tag_fees")
+    .select("checkout_url,created_at")
+    .eq("order_id", o.id)
+    .eq("kind", "operator_fix")
+    .eq("status", "pending")
+    .order("created_at", { ascending: false })
+    .limit(1)
+    .maybeSingle();
+  if (open?.checkout_url && Date.now() - Date.parse(open.created_at) < 23 * 3600e3) {
+    return NextResponse.json({ url: open.checkout_url });
+  }
   const site = env.siteUrl(req.nextUrl.origin);
   try {
     const { url } = await createFeeCheckout({

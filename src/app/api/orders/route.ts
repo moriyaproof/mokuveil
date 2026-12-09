@@ -124,7 +124,7 @@ export async function POST(req: NextRequest) {
         submit: {
           message:
             operatorFix
-              ? "この時点ではカードの与信（仮押さえ）のみ行います。オペレーターが修正したデータをご確認いただいてから決済を確定し、製作に入ります。"
+              ? "オペレーター修正付きのご注文は、お支払いと同時に決済が確定します。修正したデータをご確認いただいてから製作に入ります。"
               : "この時点ではカードの与信（仮押さえ）のみ行います。入稿データを確認後に決済を確定し、製作に入ります。",
         },
       },
@@ -136,6 +136,7 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({ url: session.url });
   } catch (e) {
     console.error("stripe checkout error", e);
+    await db().from("tag_orders").update({ status: "expired", admin_note: "決済画面の作成に失敗" }).eq("id", order.id);
     return bad("決済画面の作成に失敗しました", 502);
   }
 }

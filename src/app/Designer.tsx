@@ -406,7 +406,8 @@ export default function Designer({
         </button>
         {mode === "order" && (
           <p className="muted" style={{ marginTop: 8 }}>
-            次の画面（Stripe）でカード情報とお届け先を入力します。この時点では与信のみで、確定はデータ確認後です。
+            次の画面（Stripe）でカード情報とお届け先を入力します。
+            {useOperator ? "オペレーター修正付きのため、お支払いと同時に決済が確定します。" : "この時点では与信のみで、確定はデータ確認後です。"}
           </p>
         )}
       </section>

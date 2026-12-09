@@ -75,7 +75,7 @@ export default function Designer({
 
   // フォントを読み込んでから描き直す
   useEffect(() => {
-    const family = FONTS[design.font].family.split(",")[0];
+    const family = FONTS[design.font].family;
     document.fonts.load(`${design.bold ? 700 : 400} 16px ${family}`, design.text || "あA1").then(() => setFontTick((t) => t + 1));
   }, [design.font, design.bold, design.text]);
 
@@ -159,7 +159,7 @@ export default function Designer({
     setError(null);
     try {
       const d: Design = { ...design, image: source ? design.image : null };
-      const family = FONTS[d.font].family.split(",")[0];
+      const family = FONTS[d.font].family;
       await document.fonts.load(`${d.bold ? 700 : 400} 16px ${family}`, d.text || "A");
       await document.fonts.ready;
       // 送信直前の最新状態で作り直す

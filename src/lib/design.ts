@@ -16,7 +16,7 @@ export type Product = {
 };
 
 export const FONTS = {
-  gothic: { label: "ゴシック", family: '"Noto Sans JP Variable", sans-serif' },
+  gothic: { label: "ゴシック", family: '"Noto Sans JP Variable", "Noto Sans JP", sans-serif' },
   mincho: { label: "明朝", family: '"Noto Serif JP", serif' },
 } as const;
 export type FontKey = keyof typeof FONTS;

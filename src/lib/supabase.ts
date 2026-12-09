@@ -1,0 +1,98 @@
+import "server-only";
+import { createClient, SupabaseClient } from "@supabase/supabase-js";
+import { env } from "./env";
+import type { Product } from "./design";
+
+export const BUCKET = "tag-uploads";
+
+let client: SupabaseClient | null = null;
+/** サーバー専用クライアント（secret key）。tag_ テーブルはRLSで匿名アクセス不可 */
+export function db() {
+  client ??= createClient(env.supabaseUrl(), env.supabaseSecretKey(), {
+    auth: { persistSession: false, autoRefreshToken: false },
+  });
+  return client;
+}
+
+export async function listProducts(): Promise<Product[]> {
+  const { data, error } = await db()
+    .from("tag_products")
+    .select("id,name,shape,width_mm,height_mm,price_jpy")
+    .eq("active", true)
+    .order("sort");
+  if (error) throw error;
+  return (data ?? []).map((p) => ({ ...p, width_mm: Number(p.width_mm), height_mm: Number(p.height_mm) }));
+}
+
+export type OrderStatus =
+  | "awaiting_payment"
+  | "authorized"
+  | "awaiting_customer_fix"
+  | "operator_fixing"
+  | "awaiting_proof"
+  | "approved"
+  | "in_production"
+  | "shipped"
+  | "canceled"
+  | "expired";
+
+export const STATUS_LABEL: Record<OrderStatus, string> = {
+  awaiting_payment: "支払い待ち",
+  authorized: "要確認（与信済み）",
+  awaiting_customer_fix: "お客様の修正待ち",
+  operator_fixing: "オペレーター修正中",
+  awaiting_proof: "お客様の確認待ち",
+  approved: "確定・製作待ち",
+  in_production: "製作中",
+  shipped: "発送済み",
+  canceled: "キャンセル",
+  expired: "期限切れ",
+};
+
+export type Order = {
+  id: string;
+  order_no: string;
+  status: OrderStatus;
+  product_id: string;
+  design: import("./design").Design;
+  engrave_path: string;
+  source_image_path: string | null;
+  amount_jpy: number;
+  shipping_jpy: number;
+  customer_email: string | null;
+  customer_name: string | null;
+  shipping_address: Record<string, string | null> | null;
+  phone: string | null;
+  stripe_checkout_session_id: string | null;
+  stripe_payment_intent_id: string | null;
+  admin_note: string | null;
+  authorized_at: string | null;
+  approved_at: string | null;
+  shipped_at: string | null;
+  canceled_at: string | null;
+  created_at: string;
+  preflight: import("./intake").StoredPreflight | null;
+  fix_token: string | null;
+  fix_message: string | null;
+  fix_requested_at: string | null;
+  customer_fixed_at: string | null;
+  revision: number;
+  operator_fix: boolean;
+  operator_request: string | null;
+  operator_fee_jpy: number;
+  proof_ok_at: string | null;
+};
+
+export type Fee = {
+  id: string;
+  order_id: string;
+  kind: "operator_fix" | "extra";
+  amount_jpy: number;
+  status: "pending" | "paid" | "canceled" | "refunded";
+  note: string | null;
+  stripe_checkout_session_id: string | null;
+  stripe_payment_intent_id: string | null;
+  checkout_url: string | null;
+  created_at: string;
+  paid_at: string | null;
+};

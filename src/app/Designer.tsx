@@ -252,7 +252,7 @@ export default function Designer({
       <section className="card" aria-label="デザイン">
         <div className="field">
           <span className="label">形・サイズ</span>
-          <div className="choices">
+          <div className="choices products">
             {products
               .filter((p) => !lockProduct || p.id === product.id)
               .map((p) => (

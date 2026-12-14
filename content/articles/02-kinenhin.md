@@ -151,7 +151,7 @@ updated: 2026-12-10
 | 卒業・卒団 | ○○少年野球団 2026／背番号10 ○○ ○○ | 共通部分と名前の行を分ける |
 | 時計の裏ぶた | T.Yamada 2026.12／With gratitude | 面が小さいので英数字で2行まで |
 
-昇進・就任のお祝いで役職名を品物に刻むかどうかは、[昇進祝いの名入れの選び方](/articles/shoshin-iwai-naire)で品物の性格ごとに整理しています。卒業・卒団で全員の名前を一人ずつ変える場合の文言の分け方や名簿づくりは、[卒団記念品の選び方](/articles/sotsudan-kinenhin)で手順を詳しく解説しています。
+昇進・就任のお祝いで役職名を品物に刻むかどうかは、[昇進祝いの名入れの選び方](/articles/shoshin-iwai-naire)で品物の性格ごとに整理しています。卒業・卒団で全員の名前を一人ずつ変える場合の文言の分け方や名簿づくりは、[卒団記念品の選び方](/articles/sotsudan-kinenhin)で手順を詳しく解説しています。競技ごとの背番号やポジションの刻み方は、[野球](/articles/sotsudan-yakyu)・[サッカー](/articles/sotsudan-soccer)・[バスケットボール](/articles/sotsudan-basket)・[バレーボール](/articles/sotsudan-volley)の卒団記念品の記事で紹介しています。
 
 ### 文言で失敗しないためのチェック
 

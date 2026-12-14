@@ -125,8 +125,6 @@ updated: 2026-12-10
 | 家で過ごす | タンブラー・マグ（金属） | ステンレス | 黒〜グレー、または白っぽい | 胴の正面 | 陶器・ガラスは対象外 |
 | 家で過ごす | 木のトレー・コースター | 木 | 茶〜黒の焦げ色 | 中央や隅 | 食品に触れる面は避ける |
 
-素材ごとに色がどう変わるかの仕組みは、[レーザー刻印の仕組みと素材ごとの仕上がり](/articles/laser-kokuin)でくわしく解説しています。
-
 ### 毎日持ち歩くもの：鍵・財布・名刺まわり
 
 毎日手に取る小物は、名入れが目に入る回数が多く、贈った気持ちが伝わりやすい品です。革のキーケースやカードケースは、使い込むほど色が深まるので、長く使ってもらう贈り物に向きます。革小物の種類ごとの名入れの違いは[名入れ革製品の選び方](/articles/naire-leather)で、キーケースや財布、名刺入れなどの記事へ案内しています。
@@ -172,13 +170,7 @@ updated: 2026-12-10
 
 ### 名入れに向かない品・素材
 
-次のような品は、レーザーでの名入れの対象外か、向いていません。品物を選ぶ段階で外しておくと、注文後に困りません。
-
-- ネクタイ、シャツ、布のバッグなど布製品
-- ゴム製品、スマートフォンのシリコンケース
-- 陶器のマグ、ガラスのグラス、透明アクリル
-- 合成皮革（PVC）を使った小物。加工すると有害なガスが出るおそれがあるため、レーザー加工の対象外とされている
-- 電池を含む機器の内部
+ネクタイやシャツなどの布製品、ゴムやシリコンのスマートフォンケース、陶器のマグやガラスのグラス、合成皮革（PVC）の小物、電池を含む機器の内部は、レーザーでの名入れの対象外か、向いていません。品物を選ぶ段階で外しておくと、注文後に困りません。向かない理由と代わりの品は[名入れできない素材のまとめ](/articles/dekinai-sozai)で整理しています。
 
 ## 名入れ・刻印の現場で気をつけていること
 
@@ -263,7 +255,5 @@ moku veil では、注文画面で文字の大きさや位置を変えながら�
 ## 参考
 
 - University of Alaska Fairbanks Makerspace「Laser Cutters」（PVC・合成皮革はレーザー加工禁止の素材） https://www.uaf.edu/makerspace/processes/laser-cutters/
-- University of Maryland「Material Safety」（PVC・合成皮革から塩素ガスが出る） https://dozuki.umd.edu/Guide/Material+Safety/861
-- Epilog Laser サポート（PVC・ビニールの加工が機械を腐食させる） https://support.epiloglaser.com/?p=17775
 - Epilog Laser「Laser engraving leather」 https://www.epiloglaser.com/how-it-works/applications/laser-engraving-leather/
 - KEYENCE「Laser Marking on Metal」 https://keyence.com/ss/products/marking/selecting

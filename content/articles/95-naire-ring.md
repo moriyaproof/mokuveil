@@ -94,7 +94,7 @@ moku veil で指輪をお受けするかどうか、内側・外側のどちら�
 
 ### 日付はどの日にするか、どう書くか
 
-日付には、入籍日（婚姻届の提出日）、結婚式の日、プロポーズの日、交際を始めた日などがあります。入籍日を刻む場合の日付の考え方は、[入籍の記念品の選び方](/articles/nyuseki-kinenhin)でくわしく扱っています。結婚記念日の記念品として、指輪以外の品に年数や日付を刻む方法は、[結婚記念日の記念品の選び方](/articles/kekkon-kinenbi-kinenhin)をご覧ください。
+日付には、入籍日（婚姻届の提出日）、結婚式の日、プロポーズの日、交際を始めた日などがあります。入籍日を刻む場合の日付の考え方は、[入籍の記念品の選び方](/articles/nyuseki-kinenhin)でくわしく扱っています。
 
 日付の書き方は「2026.12.10」のような年・月・日の順が分かりやすい一方、海外の書き方では日・月の順になることもあります。どちらの順にするかを二人で決め、2本の指輪でそろえておくと、あとで読み返したときに迷いません。
 
@@ -109,9 +109,7 @@ moku veil で指輪をお受けするかどうか、内側・外側のどちら�
 
 ### 品位の刻印（K18・Pt900など）の位置
 
-金やプラチナの指輪の内側には、素材の品位を示す刻印（K18、Pt900など）が、はじめから入っていることがよくあります。造幣局の品位証明の記号（ひし形の枠と数字の組み合わせ）が入っている品もあり、数字は千分率で、750は18金（純度75%）を表します。日本の品位証明は任意の制度で、品位の表示だけの製品も多く流通していると説明されています。
-
-名入れの文字は、こうした既存の刻印と重ならない位置に入れる必要があります。そのぶん、実際に名入れに使える内周は、指輪の内周より短くなります。
+金やプラチナの指輪の内側には、素材の品位を示す刻印（K18、Pt900など）が、はじめから入っていることがよくあります。名入れの文字は、こうした既存の刻印と重ならない位置に入れる必要があり、そのぶん、実際に名入れに使える内周は、指輪の内周より短くなります。K18・Pt900などの数字の読み方や造幣局の品位証明の記号、名入れの文字と並べるときのレイアウトは、[K18の刻印の意味と品位刻印の読み方](/articles/hini-kokuin)で詳しく解説しています。
 
 ### ペアの2本は「小さいほうの指輪」に合わせて文字を決める
 
@@ -216,7 +214,5 @@ moku veil は、サイト上で文字を入れて仕上がりを確かめてか�
 - ゼクシィ「婚約指輪・結婚指輪の刻印、何入れる？メッセージなど刻印アイディア＆基礎知識」：https://zexy.net/mar/manual/ring_info/kiso_chigai_article5.html
 - ゼクシィ「［結婚指輪の刻印］おしゃれな刻印の定番から個性派まで一挙ご紹介！」：https://zexy.net/article/app002511019/
 - ゼクシィ（サプライズで指輪を贈る場合のサイズ変更と刻印）：https://zexy.net/article/app002511014/
-- 買取大吉（貴金属の品位証明・ホールマーク）：https://www.kaitori-daikichi.jp/column/gold-platinum/post-11644/
-- おたからや「金のひし形刻印とは？」：https://www.otakaraya.jp/contents/gold-platinum/gold/gold-engraved-diamond
 - Trotec「How to use the rotary engraving attachment with the SpeedMarker lasers」：https://troteclaser.com/en-au/learn-support/helpcenter/speedmarker-rotary-engraving-attachment-marking-laser
 - Stuller「Inside Ring Engraving with the Best Built Laser Engraving Machine」：https://stuller.com/video/watch/66474

@@ -4,7 +4,7 @@ import { randomBytes } from "node:crypto";
 import { revalidatePath } from "next/cache";
 import { headers } from "next/headers";
 import { BUCKET } from "@/lib/supabase";
-import { listProducts } from "@/lib/supabase";
+import { listAllProducts } from "@/lib/supabase";
 import { engravePixelSize } from "@/lib/design";
 import { pngSize } from "@/lib/intake";
 import { createFeeCheckout } from "@/lib/fees";
@@ -119,7 +119,7 @@ export async function uploadOperatorFix(formData: FormData) {
   if (!(file instanceof File) || file.size === 0 || file.size > 3 * 1024 * 1024) done(id, "PNGファイル（3MBまで）を選んでください");
 
   const buf = Buffer.from(await (file as File).arrayBuffer());
-  const product = (await listProducts()).find((p) => p.id === o.product_id);
+  const product = (await listAllProducts()).find((p) => p.id === o.product_id) as import("@/lib/design").Product | undefined;
   const size = pngSize(buf);
   const expected = product ? engravePixelSize(product) : null;
   if (!size || !expected || size.width !== expected.width || size.height !== expected.height) {

@@ -1,7 +1,7 @@
 // 管理者向け：入稿ファイルの表示・ダウンロード（PNG / 元画像 / 寸法つきSVG）
 import { NextRequest, NextResponse } from "next/server";
 import { isAdmin } from "@/lib/admin-auth";
-import { BUCKET, db, listProducts, Order } from "@/lib/supabase";
+import { BUCKET, db, listAllProducts, Order } from "@/lib/supabase";
 import { outlineSvgPath } from "@/lib/design";
 
 export const runtime = "nodejs";
@@ -24,7 +24,7 @@ export async function GET(req: NextRequest, { params }: { params: Promise<{ id: 
   const headers: Record<string, string> = { "Cache-Control": "private, no-store" };
   if (kind === "svg") {
     // 実寸（mm）のSVG。外形線は「刻印しない」レイヤーとして別グループに入れている
-    const product = (await listProducts()).find((p) => p.id === o.product_id);
+    const product = (await listAllProducts()).find((p) => p.id === o.product_id) as import("@/lib/design").Product | undefined;
     if (!product) return new NextResponse("product not found", { status: 404 });
     const { width_mm: w, height_mm: h } = product;
     const svg = `<?xml version="1.0" encoding="UTF-8"?>

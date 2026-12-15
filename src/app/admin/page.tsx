@@ -47,6 +47,8 @@ export default async function AdminHome({ searchParams }: { searchParams: Promis
       <div className="row" style={{ justifyContent: "space-between" }}>
         <h1 style={{ flex: "none" }}>注文管理</h1>
         <div className="row" style={{ flex: "none", gap: 8 }}>
+          <Link href="/admin/products" className="btn secondary small">品物</Link>
+          <Link href="/admin/inquiries" className="btn secondary small">お問い合わせ</Link>
           <Link href="/admin/materials" className="btn secondary small">資材・在庫</Link>
           <form action={logout}>
             <button className="btn secondary small">ログアウト</button>

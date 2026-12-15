@@ -1,5 +1,5 @@
 // デザイン → 彫刻レイヤー（黒=彫る）を描画する。プレビュー・入稿PNG・自動チェックで同じ処理を使う
-import { Design, FONTS, ImageOpts, PX_PER_MM, Product, engravePixelSize, holeOf, safeArea, traceOutline } from "./design";
+import { Design, FINISH, FONTS, ImageOpts, PX_PER_MM, Product, engravePixelSize, holeOf, safeArea, traceOutline } from "./design";
 import { Mask, adjust, contentBox, despeckle, dilate, ditherMask, thresholdMask, toGray } from "./imaging";
 
 export type Source = HTMLImageElement | ImageBitmap;
@@ -125,11 +125,13 @@ export function renderEngraveLayer(p: Product, d: Design, img: Source | null, px
   ctx.beginPath();
   traceOutline(ctx, p, k);
   ctx.fill();
-  ctx.globalCompositeOperation = "destination-out";
   const h = holeOf(p);
-  ctx.beginPath();
-  ctx.arc(h.cx * k, h.cy * k, (h.r + 0.6) * k, 0, Math.PI * 2);
-  ctx.fill();
+  if (h) {
+    ctx.globalCompositeOperation = "destination-out";
+    ctx.beginPath();
+    ctx.arc(h.cx * k, h.cy * k, (h.r + 0.6) * k, 0, Math.PI * 2);
+    ctx.fill();
+  }
   ctx.globalCompositeOperation = "source-over";
   return { canvas: c, meta };
 }
@@ -190,43 +192,46 @@ export function drawPreview(
   ctx.clearRect(0, 0, cssW, cssH);
   ctx.translate(pad, pad);
 
-  // 金属の地
+  // 素材の地
+  const f = FINISH[p.finish] ?? FINISH.stainless;
   const W = p.width_mm * k;
   const H = p.height_mm * k;
   ctx.save();
-  ctx.shadowColor = "rgba(0,0,0,.25)";
-  ctx.shadowBlur = 14;
-  ctx.shadowOffsetY = 4;
+  ctx.shadowColor = "rgba(0,0,0,.22)";
+  ctx.shadowBlur = 16;
+  ctx.shadowOffsetY = 5;
   ctx.beginPath();
   traceOutline(ctx, p, k);
   const g = ctx.createLinearGradient(0, 0, W, H);
-  g.addColorStop(0, "#eef0f2");
-  g.addColorStop(0.35, "#c9cdd2");
-  g.addColorStop(0.55, "#f4f5f6");
-  g.addColorStop(1, "#b3b8be");
+  f.base.forEach((c, i) => g.addColorStop([0, 0.35, 0.55, 1][i], c));
   ctx.fillStyle = g;
   ctx.fill();
   ctx.restore();
-  // ヘアライン
   ctx.save();
   ctx.beginPath();
   traceOutline(ctx, p, k);
   ctx.clip();
-  ctx.globalAlpha = 0.08;
-  for (let y = 0; y < H; y += 2) {
-    ctx.fillStyle = y % 4 ? "#fff" : "#6b7280";
-    ctx.fillRect(0, y, W, 1);
+  drawTexture(ctx, f.texture, W, H, p.id);
+  if (p.shape === "wrap") {
+    // 筒の丸みを表す陰影（展開図なので上下に）
+    const v = ctx.createLinearGradient(0, 0, 0, H);
+    v.addColorStop(0, "rgba(0,0,0,.18)");
+    v.addColorStop(0.3, "rgba(255,255,255,.12)");
+    v.addColorStop(0.7, "rgba(255,255,255,0)");
+    v.addColorStop(1, "rgba(0,0,0,.18)");
+    ctx.fillStyle = v;
+    ctx.fillRect(0, 0, W, H);
   }
   ctx.restore();
 
-  // 彫刻（ファイバーの黒マーキングを想定）
+  // 刻印（素材ごとの色）
   const tinted = document.createElement("canvas");
   tinted.width = layer.width;
   tinted.height = layer.height;
   const tctx = tinted.getContext("2d")!;
   tctx.drawImage(layer, 0, 0);
   tctx.globalCompositeOperation = "source-in";
-  tctx.fillStyle = "#26292d";
+  tctx.fillStyle = f.ink;
   tctx.fillRect(0, 0, tinted.width, tinted.height);
   ctx.imageSmoothingQuality = "high";
   ctx.drawImage(tinted, 0, 0, W, H);
@@ -252,6 +257,7 @@ export function drawPreview(
 
   // 吊り穴
   const h = holeOf(p);
+  if (h) {
   ctx.save();
   ctx.globalCompositeOperation = "destination-out";
   ctx.beginPath();
@@ -262,6 +268,7 @@ export function drawPreview(
   ctx.arc(h.cx * k, h.cy * k, h.r * k, 0, Math.PI * 2);
   ctx.strokeStyle = "rgba(0,0,0,.25)";
   ctx.stroke();
+  }
 
   if (opts.showSafeArea) {
     const a = safeArea(p);
@@ -270,6 +277,45 @@ export function drawPreview(
     ctx.strokeRect(a.x * k, a.y * k, a.w * k, a.h * k);
     ctx.setLineDash([]);
   }
+}
+
+/** 疑似乱数（品物ごとに同じ模様になるよう id から作る） */
+function seeded(seed: string) {
+  let x = 0;
+  for (const c of seed) x = (x * 31 + c.charCodeAt(0)) | 0;
+  return () => {
+    x = (x * 1103515245 + 12345) | 0;
+    return ((x >>> 16) & 0x7fff) / 0x7fff;
+  };
+}
+
+function drawTexture(ctx: CanvasRenderingContext2D, t: "hairline" | "grain" | "speckle" | "none", W: number, H: number, seed: string) {
+  const rnd = seeded(seed);
+  if (t === "hairline") {
+    ctx.globalAlpha = 0.08;
+    for (let y = 0; y < H; y += 2) {
+      ctx.fillStyle = y % 4 ? "#fff" : "#6b7280";
+      ctx.fillRect(0, y, W, 1);
+    }
+  } else if (t === "grain") {
+    ctx.globalAlpha = 0.14;
+    ctx.strokeStyle = "#6b4423";
+    for (let i = 0; i < Math.max(12, H / 3); i++) {
+      const y0 = rnd() * H;
+      ctx.lineWidth = 0.5 + rnd() * 1.2;
+      ctx.beginPath();
+      ctx.moveTo(0, y0);
+      for (let x = 0; x <= W; x += W / 8) ctx.lineTo(x, y0 + Math.sin(x / (W / 3) + i) * (2 + rnd() * 3));
+      ctx.stroke();
+    }
+  } else if (t === "speckle") {
+    ctx.globalAlpha = 0.18;
+    for (let i = 0; i < (W * H) / 18; i++) {
+      ctx.fillStyle = rnd() > 0.5 ? "#2b1a0c" : "#fff3e0";
+      ctx.fillRect(rnd() * W, rnd() * H, 1 + rnd(), 1 + rnd());
+    }
+  }
+  ctx.globalAlpha = 1;
 }
 
 /** アップロード画像を最大1600pxに縮小（転送量対策）。透過を残すためWebP（非対応ブラウザはPNG） */

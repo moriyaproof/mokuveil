@@ -18,16 +18,28 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           <div className="site-header-inner">
             <Link href="/" className="brand">moku veil</Link>
             <nav className="site-nav" aria-label="メニュー">
+              <Link href="/order" className="nav-hide-sm">品物</Link>
               <Link href="/articles">読みもの</Link>
-              <Link href="/" className="nav-cta">注文する</Link>
+              <Link href="/contact" className="nav-hide-sm">ご相談</Link>
+              <Link href="/order" className="nav-cta">注文する</Link>
             </nav>
           </div>
         </header>
         <main>{children}</main>
         <footer className="site-footer">
-          <Link href="/articles">名入れの読みもの</Link>
-          <Link href="/legal/tokushoho">特定商取引法に基づく表記</Link>
-          <Link href="/legal/terms">ご利用規約</Link>
+          <div className="footer-inner">
+            <div className="footer-brand">
+              <span className="brand">moku veil</span>
+              <p>名入れ・レーザー刻印のオーダー<br />運営：株式会社守屋</p>
+            </div>
+            <nav className="footer-links" aria-label="フッター">
+              <Link href="/order">注文する</Link>
+              <Link href="/contact">ご相談・お問い合わせ</Link>
+              <Link href="/articles">名入れの読みもの</Link>
+              <Link href="/legal/tokushoho">特定商取引法に基づく表記</Link>
+              <Link href="/legal/terms">ご利用規約</Link>
+            </nav>
+          </div>
         </footer>
       </body>
     </html>

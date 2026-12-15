@@ -93,7 +93,7 @@ export async function POST(req: NextRequest) {
       payment_intent_data: {
         capture_method: "manual",
         metadata: { order_id: order.id, order_no: order.order_no },
-        description: `刻印ステンレスタグ ${order.order_no}`,
+        description: `名入れ ${order.order_no}`,
       },
       line_items: [
         {
@@ -102,7 +102,7 @@ export async function POST(req: NextRequest) {
             currency: "jpy",
             unit_amount: product.price_jpy,
             product_data: {
-              name: `刻印ステンレスタグ（${product.name}）`,
+              name: `名入れ（${product.name}）`,
               description: `注文番号 ${order.order_no}`,
             },
           },
@@ -143,7 +143,7 @@ export async function POST(req: NextRequest) {
         },
       },
       success_url: `${site}/thanks?session_id={CHECKOUT_SESSION_ID}`,
-      cancel_url: `${site}/?canceled=1`,
+      cancel_url: `${site}/order?canceled=1`,
     });
 
     await db().from("tag_orders").update({ stripe_checkout_session_id: session.id }).eq("id", order.id);

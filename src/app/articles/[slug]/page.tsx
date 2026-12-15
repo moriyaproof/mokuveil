@@ -30,7 +30,7 @@ export default async function ArticlePage({ params }: { params: Promise<{ slug: 
       <aside className="card article-cta">
         <strong>文字を入れて、仕上がりを確かめてみる</strong>
         <p className="muted">注文ページでは、刻む文字や画像を入れると仕上がりイメージをその場で確認できます。</p>
-        <Link href="/" className="btn">注文ページへ</Link>
+        <Link href="/order" className="btn">注文ページへ</Link>
       </aside>
       {a.jsonLd.map((j, i) => (
         <script key={i} type="application/ld+json" dangerouslySetInnerHTML={{ __html: j }} />

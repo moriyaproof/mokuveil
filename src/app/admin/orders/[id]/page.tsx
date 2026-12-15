@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { requireAdmin } from "@/lib/admin-auth";
-import { db, Fee, listProducts, Order, STATUS_LABEL } from "@/lib/supabase";
+import { db, Fee, listAllProducts, Order, STATUS_LABEL } from "@/lib/supabase";
 import { FONTS, yen } from "@/lib/design";
 import { headers } from "next/headers";
 import { approveOrder, cancelFixRequest, createExtraFee, uploadOperatorFix, markShipped, rejectOrder, requestCustomerFix, saveNote, startProduction } from "../../actions";
@@ -25,7 +25,7 @@ export default async function OrderDetail({
   if (!/^[0-9a-f-]{36}$/.test(id)) notFound();
   const { data: o } = await db().from("tag_orders").select("*").eq("id", id).maybeSingle<Order>();
   if (!o) notFound();
-  const product = (await listProducts()).find((p) => p.id === o.product_id);
+  const product = (await listAllProducts()).find((p) => p.id === o.product_id) as import("@/lib/design").Product | undefined;
   const { data: jobs } = await db().from("tag_jobs").select("id,status,laser,machine_id,created_at,started_at,finished_at").eq("order_id", id).order("created_at");
   const a = o.shipping_address;
   const fileUrl = (kind: string, dl = false) => `/admin/orders/${o.id}/file?kind=${kind}${dl ? "&dl" : ""}`;

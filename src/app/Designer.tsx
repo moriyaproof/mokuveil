@@ -2,8 +2,13 @@
 
 import { useDeferredValue, useEffect, useMemo, useRef, useState } from "react";
 import {
+  CATEGORIES,
+  CATEGORY_LABEL,
+  Category,
   Design,
+  FINISH,
   FONTS,
+  LASER_LABEL,
   FontKey,
   ImageOpts,
   MAX_TEXT_CHARS,
@@ -30,6 +35,8 @@ export type DesignerProps = {
   submitUrl?: string;
   submitLabel?: string;
   mode?: "order" | "fix";
+  /** 最初に開く品物の種類（/order?cat=wood など） */
+  initialCategory?: Category;
 };
 
 export default function Designer({
@@ -39,9 +46,14 @@ export default function Designer({
   submitUrl = "/api/orders",
   submitLabel = "この内容でお支払いへ進む",
   mode = "order",
+  initialCategory,
 }: DesignerProps) {
-  const [productId, setProductId] = useState(initial?.productId ?? (products.find((p) => p.available !== 0) ?? products[0])?.id ?? "");
+  const cats = CATEGORIES.filter((c) => products.some((p) => p.category === c));
+  const firstOf = (c?: Category) => products.find((p) => (!c || p.category === c) && p.available !== 0) ?? products.find((p) => !c || p.category === c);
+  const [productId, setProductId] = useState(initial?.productId ?? (firstOf(initialCategory && cats.includes(initialCategory) ? initialCategory : undefined) ?? products[0])?.id ?? "");
   const product = products.find((p) => p.id === productId) ?? products[0];
+  const [cat, setCat] = useState<Category>(product?.category ?? "metal");
+  const finish = FINISH[product.finish] ?? FINISH.stainless;
   const [design, setDesign] = useState<Design>(() => normalize(initial?.design ?? defaultDesign));
   const [source, setSource] = useState<SourceState | null>(null);
   const [showSafe, setShowSafe] = useState(true);
@@ -213,7 +225,9 @@ export default function Designer({
         <canvas ref={canvasRef} className="preview-canvas" />
         <div className="preview-meta">
           <span className="muted">
-            {product.width_mm}×{product.height_mm}mm ・ 黒色マーキング（ファイバーレーザー）
+            {product.shape === "wrap" ? "刻印範囲 " : ""}
+            {product.width_mm}×{product.height_mm}mm ・ {finish.label}・{finish.mark}（{LASER_LABEL[product.laser]}）
+            {product.shape === "wrap" && "・筒のまわりを横に展開した図です"}
           </span>
           <label className="check">
             <input type="checkbox" checked={showSafe} onChange={(e) => setShowSafe(e.target.checked)} />
@@ -251,10 +265,30 @@ export default function Designer({
 
       <section className="card" aria-label="デザイン">
         <div className="field">
-          <span className="label">形・サイズ</span>
+          <span className="label">品物</span>
+          {!lockProduct && cats.length > 1 && (
+            <div className="cat-tabs" role="tablist" aria-label="品物の種類">
+              {cats.map((c) => (
+                <button
+                  key={c}
+                  type="button"
+                  role="tab"
+                  aria-selected={c === cat}
+                  className="cat-tab"
+                  onClick={() => {
+                    setCat(c);
+                    const f = firstOf(c);
+                    if (f) setProductId(f.id);
+                  }}
+                >
+                  {CATEGORY_LABEL[c]}
+                </button>
+              ))}
+            </div>
+          )}
           <div className="choices products">
             {products
-              .filter((p) => !lockProduct || p.id === product.id)
+              .filter((p) => (lockProduct ? p.id === product.id : cats.length <= 1 || p.category === cat))
               .map((p) => (
                 <button key={p.id} type="button" className="choice" aria-pressed={p.id === product.id} onClick={() => setProductId(p.id)} disabled={lockProduct || (mode === "order" && p.available === 0)}>
                   {p.name}

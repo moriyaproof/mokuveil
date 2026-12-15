@@ -14,17 +14,29 @@ export function db() {
   return client;
 }
 
+const PRODUCT_COLS = "id,name,shape,width_mm,height_mm,price_jpy,category,finish,laser,has_hole,description";
+
+/** 公開中の品物（注文画面用） */
 export async function listProducts(): Promise<Product[]> {
   const { data, error } = await db()
     .from("tag_products")
-    .select("id,name,shape,width_mm,height_mm,price_jpy")
+    .select(PRODUCT_COLS)
     .eq("active", true)
     .order("sort");
   if (error) throw error;
   const { data: stock, error: e2 } = await db().from("tag_product_stock").select("product_id,available");
   if (e2) throw e2;
   const avail = new Map((stock ?? []).map((r) => [r.product_id as string, r.available as number | null]));
-  return (data ?? []).map((p) => ({ ...p, width_mm: Number(p.width_mm), height_mm: Number(p.height_mm), available: avail.get(p.id) ?? null }));
+  return (data ?? []).map((p) => ({ ...p, width_mm: Number(p.width_mm), height_mm: Number(p.height_mm), available: avail.get(p.id) ?? null })) as Product[];
+}
+
+export type AdminProduct = Omit<Product, "price_jpy"> & { price_jpy: number | null; active: boolean; sort: number };
+
+/** 下書きも含めた全品物（管理画面・過去の注文の表示用） */
+export async function listAllProducts(): Promise<AdminProduct[]> {
+  const { data, error } = await db().from("tag_products").select(`${PRODUCT_COLS},active,sort`).order("sort");
+  if (error) throw error;
+  return (data ?? []).map((p) => ({ ...p, width_mm: Number(p.width_mm), height_mm: Number(p.height_mm) })) as AdminProduct[];
 }
 
 export type OrderStatus =

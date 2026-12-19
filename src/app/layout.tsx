@@ -4,9 +4,10 @@ import "@fontsource-variable/noto-sans-jp";
 import "@fontsource/noto-serif-jp/400.css";
 import "@fontsource/noto-serif-jp/700.css";
 import "./globals.css";
+import BrandMark from "./_components/BrandMark";
 
 export const metadata: Metadata = {
-  title: "moku veil | 名入れ・レーザー刻印のオーダー",
+  title: "Moku Veil | 名入れ・レーザー刻印のオーダー",
   description: "文字や画像をレーザーで刻印する、名入れのオーダーメイド。仕上がりをその場で確かめて注文できます。",
 };
 
@@ -16,7 +17,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       <body>
         <header className="site-header">
           <div className="site-header-inner">
-            <Link href="/" className="brand">moku veil</Link>
+            <Link href="/" className="brand" aria-label="Moku Veil ホーム"><BrandMark className="brand-mark" /><span>Moku Veil</span></Link>
             <nav className="site-nav" aria-label="メニュー">
               <Link href="/order" className="nav-hide-sm">品物</Link>
               <Link href="/articles">読みもの</Link>
@@ -29,7 +30,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <footer className="site-footer">
           <div className="footer-inner">
             <div className="footer-brand">
-              <span className="brand">moku veil</span>
+              <span className="brand"><BrandMark className="brand-mark" /><span>Moku Veil</span></span>
               <p>名入れ・レーザー刻印のオーダー<br />運営：株式会社守屋</p>
             </div>
             <nav className="footer-links" aria-label="フッター">

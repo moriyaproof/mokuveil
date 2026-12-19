@@ -61,7 +61,7 @@ export default async function Home() {
         <div className="hero-visual">
           {SITE.heroImage ? (
             // eslint-disable-next-line @next/next/no-img-element
-            <img src={SITE.heroImage} alt="moku veil の名入れの品" className="hero-img" />
+            <img src={SITE.heroImage} alt="木とレジンのテーブル、波を描いたレジンの時計、革のソファのある部屋" className="hero-img" />
           ) : (
             <div className="hero-stack" aria-hidden="true">
               <Swatch finish="wood" shape="round" text="moku veil" sub="ENGRAVED" className="hs hs-1" />
@@ -137,6 +137,33 @@ export default async function Home() {
             <p>決済の確定から7営業日以内に発送します。お届けまでの配送日数は別にかかります。</p>
           </li>
         </ol>
+      </section>
+
+      <section className="home-section resin">
+        <div className="resin-media">
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src="/images/resin-table.jpg" alt="木とレジンを組み合わせた丸いテーブル" className="resin-main" loading="lazy" />
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src="/images/resin-clock.jpg" alt="海の波を描いたレジンの壁掛け時計" className="resin-sub" loading="lazy" />
+        </div>
+        <div className="resin-copy">
+          <p className="eyebrow">Resin products</p>
+          <h2 className="section-title">
+            木の表情を、
+            <br />
+            透明なヴェールに。
+          </h2>
+          <p>
+            Moku Veil では、木とレジンを組み合わせたテーブルや、海の波を描いた時計などのインテリアもつくっています。
+            贈り物には、名前や日付を刻んだ木や金属のプレートを添える組み合わせもご相談いただけます。
+          </p>
+          <div className="hero-actions">
+            {SITE.baseShopUrl ? (
+              <a href={SITE.baseShopUrl} className="btn btn-lg" target="_blank" rel="noopener noreferrer">プロダクトを見る</a>
+            ) : null}
+            <Link href="/contact?kind=other" className={`btn btn-lg${SITE.baseShopUrl ? " ghost" : ""}`}>レジンのプロダクトについて相談する</Link>
+          </div>
+        </div>
       </section>
 
       <section className="home-section split">

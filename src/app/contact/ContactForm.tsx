@@ -86,7 +86,7 @@ export default function ContactForm({ initialKind }: { initialKind: Kind }) {
         <label htmlFor="website">website</label>
         <input id="website" name="website" type="text" tabIndex={-1} autoComplete="off" />
       </div>
-      <p className="muted">ご入力の内容は、このお問い合わせへの回答のためだけに使います。</p>
+      <p className="muted">ご入力の内容は、このお問い合わせへの回答のためだけに使います（<a href="/legal/privacy" target="_blank">プライバシーポリシー</a>）。</p>
       {error && <p className="notice error">{error}</p>}
       <button type="submit" className="btn btn-lg" disabled={busy}>{busy ? "送信中…" : "この内容で送信する"}</button>
     </form>

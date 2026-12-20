@@ -430,6 +430,7 @@ export default function Designer({
             <input type="checkbox" checked={agreed} onChange={(e) => setAgreed(e.target.checked)} />
             <span>
               <a href="/legal/terms" target="_blank">ご利用規約</a>
+              と<a href="/legal/privacy" target="_blank">プライバシーポリシー</a>
               に同意し、アップロードする画像・文字の権利を持っていることを確認しました（オーダー品のため、製作後の返品はできません）。
             </span>
           </label>

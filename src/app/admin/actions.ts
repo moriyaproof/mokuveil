@@ -54,7 +54,10 @@ export async function approveOrder(formData: FormData) {
     .select("id")
     .maybeSingle();
   if (!moved) done(id, "すでに処理されています"); // 二重押し
-  await db().from("tag_jobs").insert({ order_id: id, laser: "fiber", machine_id: env.machineId(), params: { source: "admin_approve" } });
+  // 品物ごとのレーザー（金属＝ファイバー、木・革など＝ダイオード）で製作キューに入れる
+  const { data: product } = await db().from("tag_products").select("laser").eq("id", o.product_id).maybeSingle();
+  const laser = product?.laser === "diode" ? "diode" : "fiber";
+  await db().from("tag_jobs").insert({ order_id: id, laser, machine_id: env.machineId(), params: { source: "admin_approve" } });
   done(id, "決済を確定し、製作キューに追加しました");
 }
 

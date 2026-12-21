@@ -180,9 +180,9 @@ export default async function Home() {
             <strong>手持ちの品に刻みたい</strong>
             <span>素材・形・大きさを伺って、刻めるかを確かめます</span>
           </Link>
-          <Link href="/contact?kind=matome" className="consult-card">
-            <strong>まとめて作りたい</strong>
-            <span>数・名簿・お届け希望日を伺ってお見積もりします</span>
+          <Link href="/lot" className="consult-card">
+            <strong>チーム・会社の記念品を作りたい</strong>
+            <span>版代なし・1個から。名簿にそって名前を変えて作ります</span>
           </Link>
         </div>
       </section>

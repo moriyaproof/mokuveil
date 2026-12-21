@@ -9,7 +9,7 @@ const KINDS: { key: Kind; label: string; hint: string }[] = [
   { key: "other", label: "その他", hint: "ご質問やご要望をお書きください。" },
 ];
 
-export default function ContactForm({ initialKind }: { initialKind: Kind }) {
+export default function ContactForm({ initialKind, initialMessage = "" }: { initialKind: Kind; initialMessage?: string }) {
   const [kind, setKind] = useState<Kind>(initialKind);
   const [busy, setBusy] = useState(false);
   const [done, setDone] = useState(false);
@@ -80,7 +80,7 @@ export default function ContactForm({ initialKind }: { initialKind: Kind }) {
       </div>
       <div className="field">
         <label htmlFor="message">ご相談内容<em>必須</em></label>
-        <textarea id="message" name="message" required maxLength={4000} rows={6} />
+        <textarea id="message" name="message" required maxLength={4000} rows={6} defaultValue={initialMessage} />
       </div>
       <div className="hp" aria-hidden="true">
         <label htmlFor="website">website</label>

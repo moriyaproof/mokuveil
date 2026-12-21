@@ -277,3 +277,38 @@ input[type="range"] { accent-color: var(--bronze); }
 .flow { border-top-color: var(--bark); }
 .cat-visual { background: #ece3d5; }
 .hero-stack { background: radial-gradient(120% 90% at 70% 20%, #efe7da 0%, #e3d8c6 55%, #d8c9b2 100%); }
+
+/* 小ロット（団体・法人）ページ */
+.lot-hero { padding: 24px 0 8px; }
+.lot-hero .hero-title { font-size: clamp(1.9rem, 4.4vw, 3.2rem); }
+.lot-hero .hero-facts { max-width: 40em; }
+.use-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
+.use-card { display: flex; flex-direction: column; text-decoration: none; background: var(--card); border: 1px solid var(--line); border-radius: 4px; overflow: hidden; transition: transform .2s ease, box-shadow .2s ease; }
+.use-card:hover { transform: translateY(-3px); box-shadow: 0 12px 28px rgba(60, 45, 25, .10); }
+.use-visual { background: #efe7da; display: flex; align-items: center; justify-content: center; padding: 18px; height: 170px; }
+.use-visual svg { width: auto; height: 100%; max-width: 80%; }
+.use-body { padding: 16px 18px 18px; }
+.use-body h3 { font-family: var(--serif); font-size: 1.05rem; letter-spacing: .04em; margin: 0 0 6px; }
+.use-body p { margin: 0 0 10px; font-size: .88rem; color: var(--muted); }
+.use-items { font-size: .78rem; color: var(--bronze); letter-spacing: .04em; }
+.merit-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 40px; border-top: 1px solid var(--bark); }
+.merit { padding: 20px 0 8px; }
+.merit h3 { font-size: 1.02rem; margin: 6px 0 6px; letter-spacing: .04em; }
+.merit p { margin: 0; font-size: .9rem; color: var(--muted); }
+.flow.flow-6 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.lot-table-wrap { overflow-x: auto; }
+.lot-table { width: 100%; border-collapse: collapse; font-size: .9rem; background: var(--card); }
+.lot-table th, .lot-table td { border-bottom: 1px solid var(--line); padding: 10px 12px; text-align: left; white-space: nowrap; }
+.lot-table th { font-weight: 600; font-size: .8rem; color: var(--muted); background: #efe7da; }
+.lot-table td.num { text-align: right; font-variant-numeric: tabular-nums; }
+.faq details { border-bottom: 1px solid var(--line); padding: 14px 0; }
+.faq summary { cursor: pointer; font-weight: 600; letter-spacing: .02em; }
+.faq details p { margin: 10px 0 0; color: var(--muted); font-size: .92rem; }
+@media (max-width: 840px) {
+  .use-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .flow.flow-6 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 540px) {
+  .use-grid, .merit-grid, .flow.flow-6 { grid-template-columns: 1fr; }
+}
+.lot-hero .hero-title .nb { display: inline-block; }

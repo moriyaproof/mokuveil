@@ -20,6 +20,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
             <Link href="/" className="brand" aria-label="Moku Veil ホーム"><BrandMark className="brand-mark" /><span>Moku Veil</span></Link>
             <nav className="site-nav" aria-label="メニュー">
               <Link href="/order" className="nav-hide-sm">品物</Link>
+              <Link href="/lot" className="nav-hide-sm">団体・法人</Link>
               <Link href="/articles">読みもの</Link>
               <Link href="/contact" className="nav-hide-sm">ご相談</Link>
               <Link href="/order" className="nav-cta">注文する</Link>
@@ -35,6 +36,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
             </div>
             <nav className="footer-links" aria-label="フッター">
               <Link href="/order">注文する</Link>
+              <Link href="/lot">チーム・会社の記念品（小ロット）</Link>
               <Link href="/contact">ご相談・お問い合わせ</Link>
               <Link href="/articles">名入れの読みもの</Link>
               <Link href="/legal/tokushoho">特定商取引法に基づく表記</Link>

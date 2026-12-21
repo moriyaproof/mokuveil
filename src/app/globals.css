@@ -325,3 +325,15 @@ input[type="range"] { accent-color: var(--bronze); }
   .lot-table-wrapcol th, .lot-table-wrapcol td { white-space: normal; min-width: 0 !important; padding: 10px 8px; }
   .lot-table-wrapcol td.num { white-space: nowrap; }
 }
+.price-sub { margin: 36px 0 12px; font-size: 1.05rem; }
+.price-grid td .price-note { display: block; font-size: .78rem; color: var(--muted); white-space: normal; }
+.price-grid td:first-child { white-space: normal; min-width: 11em; }
+@media (max-width: 540px) {
+  .price-grid th, .price-grid td { padding: 10px 6px; font-size: .82rem; }
+  .price-grid td:first-child { min-width: 7em; }
+}
+.lot-table th.num { text-align: right; }
+@media (max-width: 540px) {
+  .price-grid th, .price-grid td { padding: 10px 4px; font-size: .78rem; }
+  .price-grid td:first-child { min-width: 6.5em; padding-left: 8px; }
+}

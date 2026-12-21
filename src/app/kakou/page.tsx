@@ -30,13 +30,28 @@ const NG: string[] = [
   "火気・高温で危険のある品、汚れや中身の残った品",
 ];
 
-// 料金。金額が決まったら price に入れる（null の間は「お見積もり」と表示）
-const PRICES: { item: string; text: string; price: string | null }[] = [
-  { item: "基本料金", text: "品物の固定と位置合わせ。1回のご依頼ごとにかかります。", price: null },
-  { item: "刻印料", text: "1か所ごと。大きさと数量で変わります。", price: null },
+// 料金（税込）。2026-12 の料金案どおり
+const PRICES: { item: string; text: string; price: string }[] = [
+  { item: "基本料金", text: "品物の固定と位置合わせ。1回のご依頼ごとにかかり、同じご依頼の2個目からはかかりません。", price: "1,100円" },
+  { item: "刻印料", text: "1か所ごと。大きさと数で決まります（下の表）。", price: "1,100円〜" },
+  { item: "番号・名前の変更", text: "一覧のファイルにそって、1つずつ内容を変えて刻みます。", price: "追加なし" },
   { item: "データの作成・修正", text: "ロゴを刻める形に整える作業。ai・svg・pdf などのデータをそのまま使えるときはかかりません。", price: "3,000円〜" },
-  { item: "テスト彫り", text: "予備の品や端材に試しに刻みます。初めての素材のときにおすすめします。", price: null },
-  { item: "返送料", text: "郵送でお預かりした品をお返しする送料です。", price: null },
+  { item: "テスト彫り", text: "予備の品や端材に試しに刻みます。そのまま本番もご依頼いただいたときは、刻印料から差し引きます。", price: "1,100円" },
+  { item: "返送料", text: "郵送でお預かりした品を、追跡できる方法でお返しします。", price: "実費" },
+];
+
+// 刻印料（1か所あたり・税込）。列は数量 1〜9 / 10〜29 / 30〜99 / 100〜
+const QTY = ["1〜9個", "10〜29個", "30〜99個", "100個〜"];
+const ENGRAVE: { size: string; note: string; prices: string[] }[] = [
+  { size: "S", note: "30×30mmまで（名前・日付）", prices: ["1,100円", "770円", "550円", "お見積もり"] },
+  { size: "M", note: "60×60mmまで（ロゴ・短い文）", prices: ["1,650円", "1,100円", "880円", "お見積もり"] },
+  { size: "L", note: "100×100mmまで（大きなロゴ・筒の一周）", prices: ["2,200円", "1,650円", "1,320円", "お見積もり"] },
+];
+
+const EXAMPLES: { case: string; calc: string; total: string }[] = [
+  { case: "水筒1本に名前（S）", calc: "1,100＋1,100", total: "2,200円" },
+  { case: "作家の革タグ50個にロゴ（M）", calc: "1,100＋880×50", total: "45,100円（1個 約900円）" },
+  { case: "工具80個に管理番号（S・番号は1つずつ）", calc: "1,100＋550×80", total: "45,100円（1個 約560円）" },
 ];
 
 const STEPS: { title: string; text: string }[] = [
@@ -51,7 +66,7 @@ const STEPS: { title: string; text: string }[] = [
 const FAQ: { q: string; a: string }[] = [
   { q: "1個だけでも頼めますか？", a: "1個から承ります。版をつくらないので、少ない数でも版代はかかりません。" },
   { q: "刻めるかどうか分からない品でも相談できますか？", a: "はい。素材と大きさ、できれば写真を送っていただければ、刻めるかどうかを先にお答えします。刻めない場合は、その理由もお伝えします。" },
-  { q: "加工で品物が傷んだらどうなりますか？", a: "お預かりした品は、刻印のイメージを確かめていただいてから刻みます。素材によっては焼け方や色が見本と変わることがあるため、初めての素材や替えのきかない品は、テスト彫りをおすすめしています。数が多いご依頼では、予備の品を数個ご用意いただくと安心です。万一のときの扱いは、お見積もりの際にご案内します。" },
+  { q: "加工で品物が傷んだらどうなりますか？", a: "刻む前に、刻印のイメージを画像で確かめていただきます。初めての素材や替えのきかない品は、テスト彫りをおすすめしています。10個以上のご依頼では、予備をおよそ1割（最低1個）ご用意ください。こちらのミス（確かめたイメージと位置や字が違う）は、やり直せる品なら無料でやり直し、やり直せない品はその品の加工料金を返金します。品物そのものの代金の補償はしていません。テスト彫りで確かめた範囲の、素材による色や焼け方の違いは対象外です。" },
   { q: "データはどんな形式で渡せばよいですか？", a: "ai・svg・pdf などの線のデータが、いちばんきれいに刻めます。画像（jpg・png）しかない場合は、こちらで刻める形に整えることもできます（データの作成・修正 3,000円〜）。" },
   { q: "番号やQRコードを1つずつ変えられますか？", a: "はい。一覧のファイル（Excel・CSV）をいただければ、1つずつ内容を変えて刻みます。" },
   { q: "お店や作家の商品として、継続して頼めますか？", a: "はい。同じ内容をくり返しご依頼いただく場合は、位置や設定を記録しておき、毎回同じ仕上がりで刻みます。数量や頻度に合わせてお見積もりします。" },
@@ -75,12 +90,12 @@ export default function KakouPage() {
         </p>
         <div className="hero-actions">
           <Link href="/contact?kind=mochikomi" className="btn btn-lg">刻めるか相談する</Link>
-          <a href="#price" className="btn btn-lg ghost">料金の考え方</a>
+          <a href="#price" className="btn btn-lg ghost">料金を見る</a>
         </div>
         <ul className="hero-facts" aria-label="受託加工について">
           <li><strong>版代 0円</strong><span>データから直接刻みます</span></li>
           <li><strong>1個から</strong><span>番号も1つずつ変えられます</span></li>
-          <li><strong>先に確認</strong><span>イメージとテスト彫りで</span></li>
+          <li><strong>2,200円から</strong><span>基本料金＋刻印1か所</span></li>
         </ul>
       </section>
 
@@ -132,8 +147,8 @@ export default function KakouPage() {
       <section className="home-section" id="price">
         <div className="section-head">
           <p className="eyebrow">Price</p>
-          <h2 className="section-title">料金の考え方</h2>
-          <p className="muted">料金は、次の組み合わせで決まります。品物と内容を伺って、事前に合計の金額をお知らせします。お見積もりは無料です。</p>
+          <h2 className="section-title">料金</h2>
+          <p className="muted">いちばん小さいご依頼は、基本料金と刻印1か所で2,200円です。金額はすべて税込です。品物と内容を伺って、刻む前に合計の金額をお知らせします。</p>
         </div>
         <div className="lot-table-wrap">
           <table className="lot-table lot-table-wrapcol">
@@ -145,8 +160,40 @@ export default function KakouPage() {
                 <tr key={p.item}>
                   <td>{p.item}</td>
                   <td>{p.text}</td>
-                  <td className="num">{p.price ?? "お見積もり"}</td>
+                  <td className="num">{p.price}</td>
                 </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+
+        <h3 className="price-sub">刻印料（1か所あたり）</h3>
+        <div className="lot-table-wrap">
+          <table className="lot-table price-grid">
+            <thead>
+              <tr><th>大きさ</th>{QTY.map((q) => <th key={q} className="num">{q}</th>)}</tr>
+            </thead>
+            <tbody>
+              {ENGRAVE.map((e) => (
+                <tr key={e.size}>
+                  <td><strong>{e.size}</strong><span className="price-note">{e.note}</span></td>
+                  {e.prices.map((p, i) => <td key={i} className="num">{p}</td>)}
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+        <p className="muted">数は、同じ大きさで刻む数の合計です。Lより大きいもの、深彫り、写真の刻印はお見積もりです。</p>
+
+        <h3 className="price-sub">料金の例</h3>
+        <div className="lot-table-wrap">
+          <table className="lot-table lot-table-wrapcol">
+            <thead>
+              <tr><th>ご依頼</th><th>計算</th><th>合計（返送料別）</th></tr>
+            </thead>
+            <tbody>
+              {EXAMPLES.map((x) => (
+                <tr key={x.case}><td>{x.case}</td><td>{x.calc}</td><td className="num">{x.total}</td></tr>
               ))}
             </tbody>
           </table>

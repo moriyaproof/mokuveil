@@ -176,9 +176,9 @@ export default async function Home() {
           </p>
         </div>
         <div className="consult-actions">
-          <Link href="/contact?kind=mochikomi" className="consult-card">
-            <strong>手持ちの品に刻みたい</strong>
-            <span>素材・形・大きさを伺って、刻めるかを確かめます</span>
+          <Link href="/kakou" className="consult-card">
+            <strong>手持ちの品・自社の商品に刻みたい</strong>
+            <span>持ち込み・受託加工。素材と大きさを伺って、刻めるかを確かめます</span>
           </Link>
           <Link href="/lot" className="consult-card">
             <strong>チーム・会社の記念品を作りたい</strong>

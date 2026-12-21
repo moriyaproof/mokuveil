@@ -4,7 +4,7 @@ import { useState } from "react";
 
 type Kind = "mochikomi" | "matome" | "other";
 const KINDS: { key: Kind; label: string; hint: string }[] = [
-  { key: "mochikomi", label: "持ち込みの刻印", hint: "品物の素材・形・刻みたい面の大きさ、刻みたい文字を教えてください。写真がある場合は、返信のメールでお送りいただけます。" },
+  { key: "mochikomi", label: "持ち込み・受託加工", hint: "品物の素材・形・刻みたい面の大きさ、刻みたい文字を教えてください。写真がある場合は、返信のメールでお送りいただけます。" },
   { key: "matome", label: "まとめ注文", hint: "品物、おおよその数、名前を変えるかどうか、お届け希望日を教えてください。" },
   { key: "other", label: "その他", hint: "ご質問やご要望をお書きください。" },
 ];

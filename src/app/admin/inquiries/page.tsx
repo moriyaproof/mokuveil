@@ -19,7 +19,7 @@ type Inquiry = {
   created_at: string;
 };
 
-const KIND = { mochikomi: "持ち込み", matome: "まとめ注文", other: "その他" } as const;
+const KIND = { mochikomi: "持ち込み・受託", matome: "まとめ注文", other: "その他" } as const;
 const STATUS = { new: "未対応", replied: "返信済み", closed: "完了" } as const;
 const fmt = (s: string) => new Date(s).toLocaleString("ja-JP", { timeZone: "Asia/Tokyo", month: "numeric", day: "numeric", hour: "2-digit", minute: "2-digit" });
 

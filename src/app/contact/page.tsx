@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import ContactForm from "./ContactForm";
 
 export const metadata: Metadata = {
-  title: "持ち込み・まとめ注文のご相談 | moku veil",
+  title: "ご相談・お問い合わせ | Moku Veil",
   description: "お手持ちの品への刻印や、名前を変えるまとめ注文のご相談はこちらから。内容を伺ってご案内します。",
 };
 
@@ -16,13 +16,24 @@ const USE_LABEL: Record<string, string> = {
   novelty: "ノベルティ・景品",
 };
 
+// 受託加工ページの依頼ボタンから来たときの下書き
+const KAKOU_LABEL: Record<string, string> = {
+  kojin: "お手持ちの品への刻印",
+  sakka: "作家・ショップの商品への刻印",
+  shisaku: "試作・展示会用",
+  serial: "番号・QRコードの刻印",
+};
+
 export default async function ContactPage({ searchParams }: { searchParams: Promise<{ kind?: string; use?: string }> }) {
   const { kind, use } = await searchParams;
   const k = kind === "mochikomi" || kind === "matome" ? kind : "other";
   const useLabel = use && USE_LABEL[use];
+  const kakouLabel = use && KAKOU_LABEL[use];
   const initialMessage = useLabel
     ? `用途：${useLabel}\nお届け希望日：\n名前を1つずつ変える：はい／いいえ\nロゴを入れる：はい／いいえ\n`
-    : "";
+    : k === "mochikomi"
+      ? `${kakouLabel ? `ご依頼：${kakouLabel}\n` : ""}素材：\n刻みたい面の大きさ：\n刻みたい内容（文字・ロゴ・番号など）：\nデータ：あり（ai・svg・pdfなど）／なし\nお預け方法：郵送／お持ち込み\n希望の納期：\n`
+      : "";
   return (
     <div className="narrow">
       <p className="eyebrow">Contact</p>

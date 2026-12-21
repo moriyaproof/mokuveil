@@ -312,3 +312,16 @@ input[type="range"] { accent-color: var(--bronze); }
   .use-grid, .merit-grid, .flow.flow-6 { grid-template-columns: 1fr; }
 }
 .lot-hero .hero-title .nb { display: inline-block; }
+
+/* 受託加工ページ */
+.use-grid.use-grid-4 { grid-template-columns: repeat(4, 1fr); }
+@media (max-width: 1040px) { .use-grid.use-grid-4 { grid-template-columns: repeat(2, 1fr); } }
+@media (max-width: 540px) { .use-grid.use-grid-4 { grid-template-columns: 1fr; } }
+.ng-box { margin-top: 28px; padding: 20px 24px; border: 1px solid #D8C9B2; border-radius: 10px; background: #FBF8F3; }
+.ng-box h3 { margin: 0 0 8px; font-size: 1rem; }
+.ng-box ul { margin: 0; padding-left: 1.2em; color: #6b5d4c; line-height: 1.9; }
+.lot-table-wrapcol td:not(:first-child):not(.num) { white-space: normal; min-width: 14em; }
+@media (max-width: 540px) {
+  .lot-table-wrapcol th, .lot-table-wrapcol td { white-space: normal; min-width: 0 !important; padding: 10px 8px; }
+  .lot-table-wrapcol td.num { white-space: nowrap; }
+}
